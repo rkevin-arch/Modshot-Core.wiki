@@ -53,7 +53,7 @@ If you have game files that you only want in the Linux build of OneShot and not 
 
 # Building using Docker on Windows
 
-This is very similar to the Linux build instructions. The major difference is only Windows Docker Desktop can run Windows docker containers. Also, make sure to [switch to Windows containers](https://docs.docker.com/docker-for-windows/#switch-between-windows-and-linux-containers) by right clicking on the Docker icon in your system tray. Without it, you can't run Windows containers. Be sure to switch back after you're done if you need to run Linux containers later.
+This is very similar to the Linux build instructions. The major difference is only Windows Docker Desktop can run Windows docker containers. Also, make sure to [switch to Windows containers](https://docs.docker.com/docker-for-windows/#switch-between-windows-and-linux-containers) by right clicking on the Docker icon in your system tray, and selecting "Switch to Windows containers". Without it, you can't run Windows containers. Be sure to switch back after you're done if you need to run Linux containers later.
 
 Also note: Running Windows Docker containers require you to have virtualization enabled. If you haven't used VMs before, you might have to turn Virtualization on manually in your BIOS/UEFI settings.
 
