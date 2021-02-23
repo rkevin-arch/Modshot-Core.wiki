@@ -83,9 +83,10 @@ if (!strcmp(filtertype, "MyAwesomeFilter")) {
     // in short, in the format string "z" means a string, "i" is an integer, "f" is a double, "b" is a bool, and "|" means everything after it is optional
     // note there is no comma before RB_ARG_END
     rb_get_args(argc, argv, "zifzb|i", &filtertype, &arg1, &arg2, &arg3, &arg4, &optional_arg RB_ARG_END);
-    // call the addFilter function, which will construct a MyAwesomeAudioFilter class with your arguments
-    // it should have a constructor that takes in (int, double, char*, bool, int)
-    shState->audio().addFilter<MyAwesomeAudioFilter>(audiotype, arg1, arg2, arg3, arg4, optional_arg);
+    // construct your filter
+    MyAwesomeAudioFilter* filter = new MyAwesomeAudioFilter(arg1, arg2, arg3, arg4, optional_arg);
+    // then add your filter. don't worry about garbage collection, the filter will be destroyed on a `clearFilter` or if the currently playing file is closed
+    shState->audio().addFilter(audiotype, filter);
     return;
 }
 ```
