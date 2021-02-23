@@ -1,6 +1,6 @@
 ## Building using Docker on Linux
 
-This is probably one of the easiest methods and is recommended.
+This is the recommended method if you are doing active development on ModShot. If you are not actively developing ModShot, you can take a look at the [Github Actions](Compilation-\(Github-Actions\).md) compilation method.
 
 A `Dockerfile-linux` is attached that handles all the dependencies and allows you to build ModShot for Linux. You should already have Docker installed using your favorite package manager on Linux or [here](https://docs.docker.com/docker-for-windows/install/) on Windows (For Windows, you may also have to turn on virtualization in your BIOS/UEFI settings).
 
@@ -9,7 +9,7 @@ A `Dockerfile-linux` is attached that handles all the dependencies and allows yo
 To pull the image, run the following command in bash or Powershell:
 
 ```sh
-docker pull rkevin/build-oneshot-linux
+docker pull rkevin/build-oneshot-linux:with-openssl
 ```
 
 If you want to build the image manually instead, use the following (no need to do this if you pulled rkevin's image from Docker Hub):
@@ -23,27 +23,41 @@ docker build -t build-oneshot-linux -f Dockerfile-linux .
 You should have 3 directories ready, and write down their paths:
 1. Source directory: This is the path to this repo (Modshot-Core or mkxp-oneshot)
 2. Data directory: This is a folder that contains the `Audio`, `Data`, `Fonts`, `Graphics`, `Languages`, and `Wallpaper` directories from the game / your mod.
-3. Distribution directory: This is the output folder where you want `OneShot.AppImage` to be placed after the build. On Linux, make sure that UID 1000 can write to this folder (easiest way is to `chmod 777` it, or you can ask the Docker container to run with your permissions)
+3. Distribution directory: This is the output folder where you want the game files to be placed after the build. On Linux, make sure that UID 1000 can write to this folder (easiest way is to `chmod 777` it, or you can ask the Docker container to run with your permissions).
 
 Keep in mind those paths must be absolute, so `/home/user/blah` on Linux or `C:\Users\user\blah` on Windows. No relative paths allowed.
 
 Afterwards, just run this command to build on Linux:
 
 ```sh
-docker run -it -v /path/to/source:/work/src -v /path/to/data:/work/data -v /path/to/dist:/work/dist rkevin/build-oneshot-linux
+docker run -it -v /path/to/source:/work/src -v /path/to/data:/work/data -v /path/to/dist:/work/dist rkevin/build-oneshot-linux:with-openssl
 ```
 
 Or similarly on Windows:
 
 ```powershell
-docker run -it -v C:\path\to\source:/work/src -v C:\path\to\data:/work/data -v C:\path\to\dist:/work/dist rkevin/build-oneshot-linux
+docker run -it -v C:\path\to\source:/work/src -v C:\path\to\data:/work/data -v C:\path\to\dist:/work/dist rkevin/build-oneshot-linux:with-openssl
 ```
 
 Done! Enjoy your built-from-source OneShot.
 
+### Compiling the Journal
+
+Note that the journal isn't compiled by default to save time, but you can choose to compile it. If you want to do so, add the following code after `conan build` in `build-entrypoint-linux.sh`:
+```bash
+[ ! -f /work/build/_______ ] && eval "$(pyenv init -)" && \
+pyinstaller --onefile \
+            --distpath /work/build \
+            --workpath `mktemp -d`\
+            --specpath=/work/src/journal/unix \
+            /work/src/journal/unix/journal-linux.spec
+```
+
+Omit the `[ ! -f /work/build/_______ ] && ` part if you want to recompile the journal every time, otherwise you will have to delete it from the build cache (see the partial compilation section below) for it to recompile.
+
 ### Partial compilation
 
-If you want to speed up compilation, you can ask the container to keep the build folder by mounting a directory to it, like `-v /path/to/build:/work/build`. This is optional.
+If you want to speed up compilation, you can ask the container to keep the build folder by mounting a directory to it, like `-v /path/to/build:/work/build`. This is optional, but having this build cache will speed up compilation in the future drastically.
 
 Also note that if the journal file (`_______`) exists in the build directory, it won't be rebuilt even if you changed the source of the journal. Please delete the file manually if you want a journal rebuild.
 
@@ -62,7 +76,7 @@ Also note: Running Windows Docker containers require you to have virtualization 
 You may pull the image from Docker Hub:
 
 ```powershell
-docker pull rkevin/build-oneshot-windows
+docker pull rkevin/build-oneshot-windows:with-openssl
 ```
 
 Or build the image manually (again, no need to do this if you pulled from Docker Hub):
@@ -86,7 +100,7 @@ Keep in mind those paths must be absolute, like `C:\Users\user\blah`. No relativ
 Afterwards, just run this command to build for Windows:
 
 ```powershell
-docker run -it -v C:\path\to\source:C:\work\src -v C:\path\to\dist:C:\work\dist rkevin/build-oneshot-windows
+docker run -it -v C:\path\to\source:C:\work\src -v C:\path\to\dist:C:\work\dist rkevin/build-oneshot-windows:with-openssl
 ```
 Done! Enjoy your built-from-source OneShot.
 
@@ -96,8 +110,8 @@ Also, this does not compile the journal (`_______.exe`). If you need it, bug rke
 
 ### Autocopying game files
 
-You can also mount a data folder into the docker container using `-v C:\path\to\data:C:\work\data`. This folder should contain the `Audio`, `Data`, `Fonts`, `Graphics`, `Languages` and `Wallpaper` folders that contain the game files. If you do this, these files will be automatically copied to the dist directory as well so you don't have to do it manually. Please don't include any other executables in that data directory as they might overwrite the built binaries.
+You can also mount a data folder into the docker container using `-v C:\path\to\data:C:\work\data`. This folder should contain the `Audio`, `Data`, `Fonts`, `Graphics`, `Languages` and `Wallpaper` folders that contain the game files. If you do this, these files will be automatically copied to the dist directory as well so you don't have to do it manually.
 
 ### Partial compilation
 
-If you want to speed up compilation, you can ask the container to keep the build folder by mounting a directory to it, like `-v C:\path\to\build:C:\work\build`. This is optional. Don't reuse the same build folder for Linux and Windows, otherwise things might break.
+If you want to speed up compilation, you can ask the container to keep the build folder by mounting a directory to it, like `-v C:\path\to\build:C:\work\build`. This is optional, but having this build cache will speed up compilation in the future drastically. Don't reuse the same build folder for Linux and Windows, otherwise things might break.
