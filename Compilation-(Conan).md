@@ -1,6 +1,6 @@
 ## Barebones with Conan
 
-This method is not recommended. You mostly have to install deps manually, and it needs a lot of storage space. Luckily, we've already patched conanfile.py so you won't have to worry about modifying it.
+This method is not recommended. You mostly have to install dependencies manually, and it needs a lot of storage space. Luckily, we've already patched conanfile.py's syntax errors so you don't have to.
 
 ## Dependencies
 
@@ -37,7 +37,7 @@ This method is not recommended. You mostly have to install deps manually, and it
 * Chocolatey (Not chocohex, chocolatey)
 * Patience
 
-This is just what worked for me. It is recommended to do this on a fresh windows VM to avoid complications. I personally would recommend using Hyper V, or Virtualbox.
+NOTE: This is only what worked for me. It is NOT a complete list.
 
 Okay, not that you have all those dependencies installed and added to the path, let's get compiling. (Recommended to do this in PowerShell.)
 First, add the Conan remotes.

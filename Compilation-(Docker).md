@@ -9,34 +9,27 @@ A `Dockerfile-linux` is attached that handles all the dependencies and allows yo
 To pull the image, run the following command in bash or Powershell:
 
 ```sh
-docker pull rkevin/build-oneshot-linux:with-openssl
+docker pull rkevin/build-oneshot-linux:1.2
 ```
-
-If you want to build the image manually instead, use the following (no need to do this if you pulled rkevin's image from Docker Hub):
-
-```sh
-docker build -t build-oneshot-linux -f Dockerfile-linux .
-```
-
+(Note there are a couple different versions of the image, such as :with-openssl, :1.2 is the latest)
 ### Running the image
 
 You should have 3 directories ready, and write down their paths:
 1. Source directory: This is the path to this repo (Modshot-Core or mkxp-oneshot)
-2. Data directory: This is a folder that contains the `Audio`, `Data`, `Fonts`, `Graphics`, `Languages`, and `Wallpaper` directories from the game / your mod.
-3. Distribution directory: This is the output folder where you want the game files to be placed after the build. On Linux, make sure that UID 1000 can write to this folder (easiest way is to `chmod 777` it, or you can ask the Docker container to run with your permissions).
+2. Distribution directory: This is the output folder where you want the built binaries to be placed after the build. On Linux, make sure that UID 1000 can write to this folder (easiest way is to `chmod 777` it, or you can ask the Docker container to run with your permissions).
 
 Keep in mind those paths must be absolute, so `/home/user/blah` on Linux or `C:\Users\user\blah` on Windows. No relative paths allowed.
 
 Afterwards, just run this command to build on Linux:
 
 ```sh
-docker run -it -v /path/to/source:/work/src -v /path/to/data:/work/data -v /path/to/dist:/work/dist rkevin/build-oneshot-linux:with-openssl
+docker run -it -v /path/to/source:/work/src -v /path/to/dist:/work/dist rkevin/build-oneshot-linux:1.2
 ```
 
 Or similarly on Windows:
 
 ```powershell
-docker run -it -v C:\path\to\source:/work/src -v C:\path\to\data:/work/data -v C:\path\to\dist:/work/dist rkevin/build-oneshot-linux:with-openssl
+docker run -it -v C:\path\to\source:/work/src -v C:\path\to\dist:/work/dist rkevin/build-oneshot-linux:1.2
 ```
 
 Done! Enjoy your built-from-source OneShot.
@@ -76,14 +69,10 @@ Also note: Running Windows Docker containers require you to have virtualization 
 You may pull the image from Docker Hub:
 
 ```powershell
-docker pull rkevin/build-oneshot-windows:with-openssl
+docker pull rkevin/build-oneshot-windows:1.2
 ```
 
-Or build the image manually (again, no need to do this if you pulled from Docker Hub):
-
-```powershell
-docker build -t build-oneshot-windows -m 2G -f Dockerfile-windows .
-```
+(Note there are a couple different versions of the image, such as :with-openssl, :1.2 is the latest)
 
 Note the `-m 2G`. Installing VS BuildTools takes a ton of memory, and without it the build may not succeed. You don't need `-m 2G` to compile ModShot, though.
 
@@ -100,7 +89,7 @@ Keep in mind those paths must be absolute, like `C:\Users\user\blah`. No relativ
 Afterwards, just run this command to build for Windows:
 
 ```powershell
-docker run -it -v C:\path\to\source:C:\work\src -v C:\path\to\dist:C:\work\dist rkevin/build-oneshot-windows:with-openssl
+docker run -it -v C:\path\to\source:C:\work\src -v C:\path\to\dist:C:\work\dist rkevin/build-oneshot-windows:1.2
 ```
 Done! Enjoy your built-from-source OneShot.
 
